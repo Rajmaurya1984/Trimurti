@@ -49,14 +49,24 @@ export default function Plan() {
       </div>
     </section>
     <section className="tm-plan-stage" aria-label="10th floor layout">
-      {status !== 'error' && <svg viewBox="-30 120 3890 3100" aria-label="10th-floor plan with North, East, South and West window views"><svg x="330" y="480" width="3170" height="2380" viewBox="330 480 3170 2380" overflow="hidden"><image key={attempt} href={planUrl} width="4000" height="3294" /></svg>
-        {status === 'ready' && WINDOW_VIEW_HOTSPOTS.map(hotspot => <foreignObject key={hotspot.id} x={hotspot.x - 90} y={hotspot.y - 90} width="180" height="180" className="tm-plan-eye-anchor">
-          <button type="button" className="tm-plan-eye" aria-label={'Open ' + hotspot.direction + ' window view'} title={hotspot.direction.toUpperCase() + ' window view'} onClick={() => setViewDirection(hotspot.direction)}>
-            <NavIcon name="eye" />
-            {/* <span>{hotspot.direction.toUpperCase()}</span> */}
-          </button>
-        </foreignObject>)}
-      </svg>}
+      {status !== 'error' && <div className="tm-plan-drawing">
+        <svg viewBox="-30 120 3890 3100" role="img" aria-label="10th-floor plan">
+          <svg x="330" y="480" width="3170" height="2380" viewBox="330 480 3170 2380" overflow="hidden">
+            <image key={attempt} href={planUrl} width="4000" height="3294" />
+          </svg>
+        </svg>
+        {status === 'ready' && WINDOW_VIEW_HOTSPOTS.map(hotspot => <button
+          key={hotspot.id}
+          type="button"
+          className="tm-plan-eye"
+          style={{ '--eye-x': ((hotspot.x + 30) / 3890 * 100) + '%', '--eye-y': ((hotspot.y - 120) / 3100 * 100) + '%' }}
+          aria-label={'Open ' + hotspot.direction + ' window view'}
+          title={hotspot.direction.toUpperCase() + ' window view'}
+          onClick={() => setViewDirection(hotspot.direction)}
+        >
+          <NavIcon name="eye" />
+        </button>)}
+      </div>}
       {status === 'loading' && <p className="tm-plan-status" role="status">Loading floor plan...</p>}
       {status === 'error' && <div className="tm-plan-status" role="alert"><p>The floor plan could not load.</p><button onClick={() => { setStatus('loading'); setAttempt(value => value + 1) }}>Retry</button></div>}
     </section>
