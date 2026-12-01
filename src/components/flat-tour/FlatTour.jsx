@@ -150,6 +150,8 @@ export default function FlatTour({ onClose, flatNumber = 2 }) {
   const zoomMotion = useRef({ fov: null, startFov: TIRMUTH_DEFAULT_FOV })
   const coneRef = useRef(null)
   const [radarExpanded] = useState(true)
+  const [listHidden, setListHidden] = useState(false)
+  const [mapHidden, setMapHidden] = useState(false)
   const [placing, setPlacing] = useState(false)
   const dialog = useRef(null)
   const [pendingTravel, setPendingTravel] = useState(null)
@@ -240,14 +242,17 @@ export default function FlatTour({ onClose, flatNumber = 2 }) {
 
   const warm = room => { void loadWindowTexture(room.image).catch(() => {}) }
   
-  return <dialog data-flat-number={flatNumber} ref={dialog} className="flat-tour flat-tour--immersive" aria-label={label + ' tour'}
+  return <dialog data-flat-number={flatNumber} ref={dialog} className={'flat-tour flat-tour--immersive' + (listHidden ? ' is-list-hidden' : '') + (mapHidden ? ' is-map-hidden' : '')} aria-label={label + ' tour'}
     onCancel={event => { event.preventDefault(); onClose() }}>
     <div className="flat-tour__body">
       <SiteHeader />
       <div className="room-tour-controls">
+      <div className="tm-panel-bar">
       <button type="button" className="room-tour-controls__back" onClick={onClose} aria-label="Back to floor plan">
         <span aria-hidden="true">&#8592;</span> Back
       </button>
+      <button type="button" className="tm-panel-toggle" aria-expanded={!listHidden} onClick={() => setListHidden(hidden => !hidden)}>{listHidden ? 'Show' : 'Hide'} list</button>
+      </div>
       <nav className="minimal-room-stack" aria-label="Explore rooms">
         {rooms.map(room => <button key={room.id} type="button"
           className={'stack-item' + (selected.id === room.id ? ' active' : '')}
@@ -257,6 +262,7 @@ export default function FlatTour({ onClose, flatNumber = 2 }) {
         </button>)}
       </nav>
       </div>
+      <button type="button" className="tm-panel-toggle flat-map-toggle" aria-expanded={!mapHidden} onClick={() => setMapHidden(hidden => !hidden)}>{mapHidden ? 'Show' : 'Hide'} map</button>
       <aside className="flat-tour__map-panel" aria-label={label + ' room map'}>
         <div id="flat-radar-drawing" hidden={!radarExpanded}>
           <p className="flat-tour__eyebrow">EXPLORE YOUR HOME</p>

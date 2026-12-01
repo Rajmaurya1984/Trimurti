@@ -52,6 +52,7 @@ function WindowViewSession({ onClose, direction }) {
   const [activeView, setActiveView] = useState(null)
   const [incomingView, setIncomingView] = useState(null)
   const [error, setError] = useState('')
+  const [listHidden, setListHidden] = useState(false)
   const [fov, setFov] = useState(72)
   const [reducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
 
@@ -125,10 +126,13 @@ function WindowViewSession({ onClose, direction }) {
         {incomingView && <FadeImage key={incomingView.revision} view={incomingView} onComplete={completeFade} reducedMotion={reducedMotion} />}
         <PanoramaControls fov={displayedFov} setFov={setFov} minFov={minFov} maxFov={maxFov} rotating={!!activeView && !reducedMotion} horizontalSpan={PHOTO_SPAN} />
       </Canvas>
-      <div className="window-view__navigation">
+      <div className={'window-view__navigation' + (listHidden ? ' is-list-hidden' : '')}>
+        <div className="tm-panel-bar">
         <button type="button" className="window-view__close" onClick={onClose} aria-label="Back to floor plan">
          <NavIcon name="chevron-left"/>Back 
         </button>
+        <button type="button" className="tm-panel-toggle" aria-expanded={!listHidden} onClick={() => setListHidden(hidden => !hidden)}>{listHidden ? 'Show' : 'Hide'} list</button>
+        </div>
       <div className="window-view__menu">  
         <div className="window-view__times" role="group" aria-label="Time of day">
           {WINDOW_VIEW_TIMES.map((time) => (

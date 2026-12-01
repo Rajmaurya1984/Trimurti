@@ -1,0 +1,256 @@
+/* Portrait phones and tablets. Everything is scoped to #root so these rules win
+   over page styles that load later, without touching desktop or landscape. */
+.tm-panel-toggle {
+  display: none;
+}
+
+.tm-panel-bar {
+  display: flex;
+  flex: none;
+  width: max-content;
+}
+
+@media (max-width: 1024px) and (orientation: portrait) {
+  #root {
+    --edge-left: max(16px, env(safe-area-inset-left));
+    --edge-right: max(12px, env(safe-area-inset-right));
+    --edge-bottom: max(20px, env(safe-area-inset-bottom));
+  }
+
+  /* Home: the tower stands at 43% of the film's width. */
+  #root .tm-hero-video {
+    transform: translateX(-43%);
+  }
+
+  /* Menu */
+  #root .bracket-micro-nav {
+    --menu-width: 260px;
+  }
+
+  #root .nav-item-link {
+    font-size: 15px;
+  }
+
+  /* Hide / show controls */
+  #root .tm-panel-toggle {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    height: 44px;
+    padding: 0 12px;
+    border: 1px solid #c1aa9080;
+    border-radius: 5px;
+    background: rgba(29, 25, 21, .9);
+    color: #fcfaf8;
+    font: 12px Arial, sans-serif;
+    white-space: nowrap;
+    touch-action: manipulation;
+  }
+
+  #root .tm-panel-bar {
+    gap: 6px;
+  }
+
+  #root .is-list-hidden :is(.minimal-room-stack, .window-view__menu),
+  #root .is-map-hidden :is(.flat-tour__map-panel, .amenities-plan__drawing, .amenities-plan__alignment, .amenities-plan__notice) {
+    display: none;
+  }
+
+  /* Flat / Window */
+  #root .tm-plan-stage {
+    inset: 90px 0 180px;
+  }
+
+  #root .tm-plan-toolbar {
+    left: var(--edge-left);
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(28px, env(safe-area-inset-bottom));
+  }
+
+  #root .tm-plan-flats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  #root .plan-welcome .flat-three-trigger {
+    width: 100%;
+    height: 60px;
+    padding: 0 8px;
+    font-size: 16px;
+  }
+
+  #root .flat-three-trigger small {
+    font-size: 11px;
+    letter-spacing: .06em;
+  }
+
+  #root .plan-welcome .flat-three-trigger:is(:hover, :focus-visible) {
+    transform: none;
+  }
+
+  /* Flat tour and amenities lists */
+  #root .room-tour-controls,
+  #root .amenities-page .amenities-tour-controls {
+    position: fixed;
+    left: var(--edge-left);
+    bottom: var(--edge-bottom);
+    width: 170px;
+    max-height: calc(100 * var(--viewport-height) - 130px);
+    gap: 8px;
+  }
+
+  #root :is(.room-tour-controls, .amenities-tour-controls) .minimal-room-stack {
+    width: 100%;
+    max-height: 284px;
+    padding: 8px;
+    border-radius: 12px;
+    overscroll-behavior: contain;
+  }
+
+  #root :is(.room-tour-controls, .amenities-tour-controls) .stack-item {
+    min-height: 44px;
+    padding: 4px 10px;
+    font-size: 13px;
+  }
+
+  #root .amenities-tour-controls .stack-item {
+    gap: 8px;
+  }
+
+  #root .flat-tour .room-tour-controls .stack-item {
+    flex: none;
+  }
+
+  /* Flat map */
+  #root .flat-tour.flat-tour--immersive[data-flat-number] .flat-tour__map-panel {
+    right: var(--edge-right);
+    bottom: var(--edge-bottom);
+    width: min(163px, calc(100vw - 210px));
+  }
+
+  #root .flat-map-toggle {
+    position: absolute;
+    z-index: 13;
+    right: var(--edge-right);
+    bottom: calc(var(--edge-bottom) + 113px);
+  }
+
+  #root .flat-tour[data-flat-number="2"] .flat-map-toggle {
+    bottom: calc(var(--edge-bottom) + 96px);
+  }
+
+  #root .flat-tour.is-map-hidden .flat-map-toggle {
+    bottom: var(--edge-bottom);
+  }
+
+  /* Amenities map */
+  #root .amenities-plan {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    right: var(--edge-right);
+    bottom: var(--edge-bottom);
+    width: min(146px, calc(100vw - 210px));
+  }
+
+  /* Window view */
+  #root .window-view__navigation {
+    left: var(--edge-left);
+    bottom: var(--edge-bottom);
+    width: 190px;
+    max-height: calc(100 * var(--viewport-height) - 110px);
+    gap: 8px;
+  }
+
+  #root .window-view__navigation .window-view__close {
+    height: 44px;
+    min-height: 44px;
+    padding: 0 14px;
+    font-size: 12px;
+    border-radius: 5px;
+    background: rgba(29, 25, 21, .9);
+    color: #fcfaf8;
+  }
+
+  #root .window-view__navigation .window-view__menu {
+    width: 100%;
+    padding: 8px;
+  }
+
+  #root .window-view__navigation .window-view__times {
+    gap: 4px;
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+  }
+
+  #root .window-view__navigation .window-view__time {
+    min-height: 54px;
+    gap: 5px;
+    font-size: 11px;
+  }
+
+  #root .window-view__navigation .window-view__time svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  #root .window-view__navigation .window-view__menu-label {
+    padding: 0 10px;
+    margin-bottom: 4px;
+    font-size: 10px;
+    letter-spacing: .14em;
+  }
+
+  #root .window-view__navigation .window-view__floor {
+    min-height: 44px;
+    padding: 4px 10px;
+    font-size: 12px;
+    letter-spacing: .08em;
+  }
+
+  /* Location */
+  #root .landmark-panorama-container .landmark-legend {
+    top: auto;
+    right: auto;
+    left: var(--edge-left);
+    bottom: var(--edge-bottom);
+    width: 160px;
+    max-height: none;
+  }
+
+  #root .landmark-panorama-container .landmark-groups {
+    display: block;
+    overflow: hidden auto;
+  }
+
+  #root .landmark-panorama-container .landmark-group {
+    border-right: 0;
+    border-bottom: 1px solid #69544133;
+  }
+
+  #root .landmark-panorama-container .landmark-filter {
+    min-height: 46px;
+    padding: 0 16px;
+  }
+
+  #root .landmark-panorama-container .landmark-filter__label {
+    font-size: 11px;
+    letter-spacing: .1em;
+  }
+
+  #root .location-callouts__card {
+    max-width: min(260px, calc(100vw - 24px));
+    font-size: 11px;
+  }
+
+  #root .location-callouts__card span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  #root .location-callouts__card small {
+    font-size: 11px;
+  }
+}

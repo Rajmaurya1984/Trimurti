@@ -28,6 +28,8 @@ const normalizeHeading = angle => ((angle + 180) % 360 + 360) % 360 - 180
 export default function Amenities() {
   const [scene, setScene] = useState(TIRMUTH_AMENITY_SCENES[0])
   const selectedId = scene.id
+  const [listHidden, setListHidden] = useState(false)
+  const [mapHidden, setMapHidden] = useState(false)
   const navigate = useNavigate()
   const coneRef = useRef(null)
   const positionRef = useRef(null)
@@ -72,12 +74,13 @@ export default function Amenities() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [navigate])
   return (
-    <main className="editorial-page amenities-page interior-amenities-page" aria-label="Tirmuth amenities">
+    <main className={'editorial-page amenities-page interior-amenities-page' + (listHidden ? ' is-list-hidden' : '') + (mapHidden ? ' is-map-hidden' : '')} aria-label="Tirmuth amenities">
       <SiteHeader/>
       <Suspense fallback={<p className="interior-amenities__loading" role="status">Opening amenities…</p>}>
         <AmenityPanorama scene={scene} scenes={TIRMUTH_AMENITY_SCENES} hotspots={HOTSPOTS} onNavigate={selectAmenity} radar={{ coneRef, positionRef, headingRef, offsets: radarOffsets }} />
       </Suspense>
       <aside className="amenities-plan" aria-label="Amenities floor plan">
+        <button type="button" className="tm-panel-toggle" aria-expanded={!mapHidden} onClick={() => setMapHidden(hidden => !hidden)}>{mapHidden ? 'Show' : 'Hide'} map</button>
         <div className="amenities-plan__drawing">
           <img src="/amenitites/amenitiesFloorPlan.png" alt="Amenities floor plan" draggable={false} />
           <div ref={positionRef} className="amenities-radar__position" hidden aria-hidden="true">
@@ -102,7 +105,10 @@ export default function Amenities() {
         {radarNotice && <p className="amenities-plan__notice" role="status">{radarNotice}</p>}
       </aside>
       <div className="amenities-tour-controls">
-        <Link className="amenities-back" to="/"><NavIcon name="chevron-left" />Back</Link>
+        <div className="tm-panel-bar">
+          <Link className="amenities-back" to="/"><NavIcon name="chevron-left" />Back</Link>
+          <button type="button" className="tm-panel-toggle" aria-expanded={!listHidden} onClick={() => setListHidden(hidden => !hidden)}>{listHidden ? 'Show' : 'Hide'} list</button>
+        </div>
         <nav className="minimal-room-stack" aria-label="Explore amenities">
           <div className="minimal-room-stack__title">Amenities</div>
           {TIRMUTH_AMENITY_SCENES.map((item, index) => (

@@ -8,13 +8,15 @@ import { LOCATION_CALLOUT_STYLE } from '../../../data/locationCallouts.js'
 export function LocationCalloutProjection({ markers, elements }) {
   const projected = useMemo(() => new THREE.Vector3(), [])
   useFrame(({ camera, size }) => {
+    const portrait = size.width <= 1024 && size.height > size.width
+    const placed = []
     markers.forEach(marker => {
       const item = elements.current.get(marker.title)
       if (!item?.label || !item.path || !item.dot) return
       projected.set(...marker.position).applyMatrix4(camera.matrixWorldInverse)
       const behind = projected.z >= 0
       projected.set(...marker.position).project(camera)
-      const front = !behind && Math.abs(projected.x) <= 1.15 && Math.abs(projected.y) <= 1.15
+      const front = !behind && Math.abs(projected.x) <= (portrait ? 1 : 1.15) && Math.abs(projected.y) <= 1.15
       item.label.style.visibility = front ? 'visible' : 'hidden'
       item.path.style.visibility = front ? 'visible' : 'hidden'
       item.dot.style.visibility = front ? 'visible' : 'hidden'
@@ -30,8 +32,19 @@ export function LocationCalloutProjection({ markers, elements }) {
       const lift = 54 * scale + (marker.lift ?? authored.lift ?? 0) * scale
       const offset = (marker.labelOffset ?? authored.labelOffset ?? 0) * scale
       const halfWidth = item.label.offsetWidth / 2
-      const center = x + offset
-      const cardBottom = y - lift
+      // Keep labels on screen on portrait phones, including wide place names.
+      const center = portrait
+        ? THREE.MathUtils.clamp(x + offset, halfWidth + 12, size.width - halfWidth - 12)
+        : x + offset
+      let cardBottom = y - lift
+      if (portrait) {
+        // Labels crowd together at phone width: raise each above those it covers.
+        const height = item.label.offsetHeight
+        const covering = () => placed.find(box => center - halfWidth < box.right + 8 && center + halfWidth > box.left - 8
+          && cardBottom - height < box.bottom + 8 && cardBottom > box.top - 8)
+        for (let box = covering(); box; box = covering()) cardBottom = box.top - 9
+        placed.push({ left: center - halfWidth, right: center + halfWidth, top: cardBottom - height, bottom: cardBottom })
+      }
       const cardTop = cardBottom - item.label.offsetHeight
       item.label.style.transform = `translate3d(${center}px, ${cardBottom}px, 0) translate(-50%, -100%)`
       // For cards hanging below their point, connect to the top edge. Keep
